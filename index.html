@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Une surprise t’attend…</title>
+<meta name="claude:search" content="Petit jeu de piste interactif sur le thème de Noël, avec énigmes, objets cachés et glisser-déposer. L’ambiance passe d’un Noël chaleureux à une esthétique asiatique. Conçu pour mobile, il se termine par une animation et un bon digital. Aussi appelé escape game de Noël ou chasse au trésor.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f2e1e;--g2:#1c4a32;--c:#f4ead5;--b:#7a1f31;--au:#d4af5a;--ink:#23301f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 0,var(--g2),var(--g) 70%);color:var(--c);font:500 1.15rem/1.5 "Cormorant Garamond",Georgia,serif;overflow:hidden;transition:background 2s;-webkit-tap-highlight-color:transparent}
+body.jp{background:linear-gradient(#e9dcc0,#cfd9bf 60%,#9db592);color:var(--ink)}
+#sun{position:fixed;left:50%;top:9%;width:min(46vw,190px);aspect-ratio:1;margin-left:calc(min(46vw,190px)/-2);border-radius:50%;background:radial-gradient(circle,#fff4d0,#e6c675 70%);opacity:0;transition:opacity 2.5s;filter:blur(.5px)}
+body.jp #sun{opacity:.85}
+#mt{position:fixed;left:0;right:0;bottom:0;width:100%;height:34vh;opacity:0;transition:opacity 2.5s}
+body.jp #mt{opacity:1}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#bar{position:fixed;left:0;top:env(safe-area-inset-top,0px);height:3px;width:0;background:var(--au);box-shadow:0 0 8px var(--au);transition:width 1s;z-index:5}
+#snd{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:5;background:#0004;color:inherit;border:1px solid var(--au);border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer}
+#stage{position:relative;z-index:2;height:100%;overflow-y:auto;display:flex;padding:56px 16px 24px}
+.card{margin:auto;width:100%;max-width:440px;padding:26px 22px;border:1px solid #d4af5a88;border-radius:6px;background:#0c2418cc;backdrop-filter:blur(3px);text-align:center;transition:background 1.5s,color 1.5s,border-color 1.5s}
+body.jp .card{background:#f3ebd7ee;color:var(--ink);border-color:var(--b);box-shadow:0 0 0 4px #f3ebd7ee,0 0 0 5px #7a1f3166}
+.in{animation:in .9s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:2rem;line-height:1.1;margin:0 0 14px;color:var(--au)}
+body.jp h1{color:var(--b)}
+p{margin:0 0 12px}
+.q{font-style:italic;font-size:1.25rem}
+.btns,.opts{display:flex;flex-direction:column;gap:10px;margin-top:16px;align-items:center}
+.b{font:700 1.05rem "Cormorant Garamond",Georgia,serif;padding:13px 22px;border-radius:999px;border:1px solid var(--au);background:linear-gradient(#e6c675,#c39a3e);color:#2b1a05;cursor:pointer;transition:transform .2s;min-height:46px}
+.b:active{transform:scale(.96)}
+.ghost{background:transparent;color:inherit}
+.sm{font-size:.9rem;padding:6px 14px;min-height:0;margin-top:12px;opacity:.8}
+.opt{width:100%;background:#ffffff10;color:inherit;border:1px solid #d4af5a99;border-radius:8px;padding:12px;font:inherit;font-weight:700;cursor:pointer}
+body.jp .opt{background:#ffffff90}
+.opt.no{animation:sh .4s;border-color:#c33}
+.opt.ok{background:var(--au);color:#2b1a05}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fb{min-height:2.8em;font-style:italic;margin:10px 0 0}
+svg{width:100%;height:auto;display:block}
+.pl{transform:scale(0);opacity:0;transition:transform 1s cubic-bezier(.3,1.6,.5,1),opacity .6s}
+.on .pl{transform:scale(1);opacity:1}
+.field{position:relative;height:270px;margin:12px 0;border-radius:8px;background:linear-gradient(#cfdcc0,#8fae85);overflow:hidden;border:1px solid var(--b)}
+.field span{position:absolute;line-height:1;user-select:none}
+.fx{opacity:.4}
+.it{cursor:pointer;opacity:.75;font-size:26px;transition:transform .4s,opacity .4s}
+.it.found{transform:scale(0);opacity:0}
+.it.hint{animation:pu .8s 4}
+@keyframes pu{50%{transform:scale(1.8);opacity:1}}
+.inv{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.inv i{font-style:normal;width:48px;height:48px;border:1px dashed currentColor;border-radius:8px;display:grid;place-items:center;font-size:24px;opacity:.9}
+.inv i.f{border-style:solid;border-color:var(--au);background:#d4af5a33;animation:in .5s}
+.tray{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0;min-height:56px}
+.tray span{font-size:34px;width:56px;height:56px;display:grid;place-items:center;border-radius:12px;background:#fff7;border:1px solid var(--au);touch-action:none;cursor:grab;user-select:none;position:relative;z-index:9}
+#zone{border:2px dashed var(--b);border-radius:50%;width:210px;height:210px;margin:0 auto;display:grid;place-items:center}
+#sp>g{opacity:0;transform:scale(.4);transform-origin:100px 110px;transition:.7s cubic-bezier(.3,1.5,.5,1)}
+#sp.soil .g-soil,#sp.moss .g-moss,#sp.water .g-water,#sp.string .g-string,#sp.plant .g-plant{opacity:1;transform:scale(1)}
+.rv{opacity:0;transition:opacity 1.6s}.rv.s{opacity:1}
+.sway{animation:sw 5s ease-in-out infinite alternate;transform-origin:150px 0}
+@keyframes sw{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.big{font-size:2.6rem;letter-spacing:.06em;color:var(--au);margin:6px 0}
+.vc{margin:20px 0 6px;padding:20px 14px;border:2px solid var(--au);outline:1px solid var(--au);outline-offset:4px;border-radius:4px;background:linear-gradient(135deg,#1c4a32,#0f2e1e);color:var(--c);position:relative;overflow:hidden}
+.vc::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#d4af5a66 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.5s 1s infinite}
+@keyframes shine{to{transform:translateX(120%)}}
+.vc h2{margin:0;font-size:1.6rem;color:var(--au)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="sun"></div>
+<svg id="mt" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V80l60-30 50 35 70-60 70 70 60-40 90 50v15z" fill="#5f7d62" opacity=".55"/><path d="M0 120V95l90-35 60 45 90-50 160 60v5z" fill="#2f4a3a"/></svg>
+<canvas id="cv"></canvas>
+<div id="bar"></div>
+<button id="snd" aria-label="Musique">🔇</button>
+<main id="stage"></main>
+<script>
+const $=s=>document.querySelector(s),st=$('#stage'),B=document.body;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let cur=0;
+function card(h){st.innerHTML='<div class="card in">'+h+'</div>';st.scrollTop=0;return st.firstChild}
+function go(n){cur=n;$('#bar').style.width=(n/5*100)+'%';S[n]()}
+function nextBtn(box,label,n){const b=document.createElement('button');b.className='b';b.style.marginTop='16px';b.textContent=label;b.onclick=()=>go(n);box.appendChild(b)}
+function quiz(box,qs,done){let i=0,miss=0;(function draw(){const q=qs[i];
+box.innerHTML=`<p class="q">${q.t}</p><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o[0]}</button>`).join('')}</div><p class="fb"></p><button class="b ghost sm">💡 Un indice ?</button>`;
+const fb=box.querySelector('.fb');
+box.querySelector('.sm').onclick=()=>fb.textContent=q.h;
+box.querySelectorAll('.opt').forEach(b=>b.onclick=async()=>{const o=q.o[+b.dataset.k];fb.textContent=o[2];
+if(o[1]){b.classList.add('ok');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);await wait(1500);if(++i<qs.length)draw();else done()}
+else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');if(++miss==2)fb.textContent+=' (Un indice peut aider 😉)'}})})()}
+
+const S=[
+// 1
+()=>{const c=card(`<h1>Joyeux Noël, mon amour ! ❤️</h1><p>Tu ne pensais quand même pas que j’allais m’arrêter là ?!</p><p>Mais cette fois-ci, il va falloir mériter ton cadeau…</p><p class="q">Es-tu prêt à continuer ?</p><div class="btns"><button class="b" id="y">Évidemment !</button><button class="b ghost" id="n">Je peux avoir mon cadeau directement ?</button></div>`);
+$('#y').onclick=()=>go(1);
+const n=$('#n'),L=['Bien essayé ! 😏','Trop lent…','Presque, mais non.','Tu es têtu, toi.','Dernier essai…'];let t=0;
+const dodge=e=>{if(t>=5)return;e.preventDefault();n.textContent=L[t++];n.style.transform=`translate(${(Math.random()-.5)*140}px,${(Math.random()-.5)*90}px)`;if(t==5)n.textContent='Bon… tu l’auras mérité. Clique.'};
+n.addEventListener('pointerenter',dodge);n.addEventListener('pointerdown',dodge);n.onclick=()=>{if(t>=5)go(1)}},
+// 2
+()=>{const c=card(`<div id="in2"><p>Il paraît qu’un certain coin du monde te manque…</p><p>Ses paysages, son ambiance, ses traditions, cette sensation d’être ailleurs…</p><p>Malheureusement, je n’ai pas réussi à faire rentrer un billet d’avion dans cet album.</p><p class="q">Mais qui a dit qu’il fallait partir loin pour retrouver un petit bout de ce qui te manque ?</p><button class="b" style="margin-top:8px" onclick="document.getElementById('in2').remove();document.getElementById('qz').style.display='block'">Je relève le défi</button></div><div id="qz" style="display:none"></div>`);
+quiz($('#qz'),[
+{t:'Ici, on dit « ni hao », « konnichiwa » et « sawadee ». Quel continent ?',h:'On y trouve le plus grand nombre d’habitants du monde.',o:[['L’Europe',0,'Ça, tu l’as déjà. Et ça ne manque pas à ton âme.'],['L’Asie',1,'Direction l’Asie ! ✈️'],['L’Afrique',0,'Beau safari, mauvais itinéraire.'],['L’Océanie',0,'Les kangourous ne te manquent pas, je crois.']]},
+{t:'On zoome : 🏮 🥢 🍵 🎋 🐉 Quelle ambiance ?',h:'Lanternes, bambou, thé fumant… on y mange après la tombée de la nuit.',o:[['Un marché de Noël au chalet',0,'Du vin chaud, oui, mais pas de dragon à l’horizon.'],['Une soirée raclette',0,'Tentant, mais ce n’est pas ça.'],['Un marché de nuit en Asie',1,'Lanternes, saveurs, thé… Tu as l’œil. 🏮'],['Un camping en forêt',0,'Pas de baguettes au programme, là.']]}
+],async()=>{B.classList.add('jp');pet=true;$('#qz').innerHTML='<p class="q">Le décor change autour de toi… Un air d’Asie s’installe. 🏮</p>';nextBtn($('#qz'),'Continuer',2)})},
+// 3
+()=>{const pl=(x,y,s,d)=>`<g class="pl" style="transform-origin:${x}px ${y}px;transition-delay:${d}s"><path d="M${x-9*s} ${y}L${x+9*s} ${y}L${x+6*s} ${y-13*s}L${x-6*s} ${y-13*s}Z" fill="#a4553a"/>${[-35,0,35].map(a=>`<ellipse cx="${x}" cy="${y-13*s-12*s}" rx="${5*s}" ry="${13*s}" fill="#3f8a4a" transform="rotate(${a} ${x} ${y-13*s})"/>`).join('')}</g>`;
+const c=card(`<p>Il paraît aussi qu’il manque un petit quelque chose chez toi…</p><p class="q">Et pour une fois, ce n’est pas moi.</p>
+<svg id="rm" viewBox="0 0 300 190"><rect width="300" height="190" fill="#ebe2cf"/><rect y="140" width="300" height="50" fill="#b88a5a"/><rect x="200" y="25" width="70" height="80" fill="#bcd3e0" stroke="#fff" stroke-width="4"/><path d="M235 25v80M200 65h70" stroke="#fff" stroke-width="3"/><rect x="25" y="100" width="130" height="48" rx="8" fill="#7d8791"/><rect x="25" y="82" width="130" height="30" rx="8" fill="#919ba5"/><rect x="190" y="132" width="90" height="8" fill="#5b4632"/><rect x="40" y="48" width="80" height="6" fill="#5b4632"/><path d="M165 150V70" stroke="#444" stroke-width="3"/><circle cx="165" cy="66" r="9" fill="#e8c96a"/>
+${pl(80,48,1,.1)}${pl(230,132,1.1,.4)}${pl(268,190,2.2,.7)}${pl(14,190,1.6,1)}<g class="pl" style="transform-origin:150px 0;transition-delay:.9s"><path d="M150 0v28" stroke="#ccc"/><circle cx="150" cy="38" r="12" fill="#4f9a56"/><path d="M142 44q-12 22-4 38M158 44q10 20 2 34" stroke="#3f8a4a" stroke-width="4" fill="none"/></g></svg>
+<p class="q" style="margin-top:12px">Qu’est-ce qui manque à cette pièce ?</p><div id="qz"></div>`);
+quiz($('#qz'),[{t:'',h:'Pense à ce que tu me dis souvent… plutôt vivant, plutôt vert.',o:[['🛋️ Un canapé de plus',0,'Il y a déjà de la place pour moi, merci.'],['📺 Une télé plus grande',0,'Tu regardes déjà assez de séries comme ça 😏'],['🌿 De la verdure',1,''],['🖼️ Un cadre de plus',0,'Joli, mais ce n’est pas ça qui respire.']]}],
+async()=>{$('#rm').parentNode.classList.add('on');$('#qz').innerHTML='<p class="q">Un peu plus de vie, un peu plus de vert… On commence à se rapprocher de ton cadeau !</p>';nextBtn($('#qz'),'Continuer',3)});
+const o=$('#qz');new MutationObserver(()=>{if(o.querySelector('.ok'))$('#rm').parentNode.classList.add('on')}).observe(o,{subtree:true,attributes:true})},
+// 4
+()=>{const c=card(`<p>Récapitulons…</p><p>Un petit bout d’Asie.<br>Une touche de verdure.<br>Et si on mélangeait les deux ?</p><p class="q">Mais attention, il va falloir mettre la main à la pâte…</p><p>Retrouve les 5 ingrédients cachés dans le jardin.</p><div class="field" id="fd"></div><div class="inv" id="inv"></div><p class="fb" id="fb"></p><button class="b ghost sm" id="hn">💡 Un indice ?</button>`);
+const items=[['🟤','Terre',12,70,'De la terre ! Prépare-toi à avoir les mains sales.'],['🍃','Mousse',80,30,'De la mousse. Non, pas celle du bain.'],['🌱','Plante',46,80,'Une plante. Une vraie. Ce n’est pas un test de survie.'],['🧵','Ficelle',70,66,'De la ficelle. Non, ce n’est pas pour un colis.'],['💧','Eau',22,18,'De l’eau ! Pas besoin de maillot.']];
+const fd=$('#fd');[['🎋',5,45,38],['🎋',88,60,34],['🪨',62,16,26],['🏮',40,12,28],['🌸',28,48,22],['🪷',74,8,32],['🍂',55,58,22],['🪨',6,86,26],['🌸',90,22,22],['🍂',34,70,20],['🪷',62,84,30]].forEach(d=>fd.insertAdjacentHTML('beforeend',`<span class="fx" style="left:${d[1]}%;top:${d[2]}%;font-size:${d[3]}px">${d[0]}</span>`));
+$('#inv').innerHTML=items.map(()=>'<i>?</i>').join('');let got=0;
+items.forEach((it,k)=>{const s=document.createElement('span');s.className='it';s.textContent=it[0];s.style.cssText=`left:${it[2]}%;top:${it[3]}%`;s.onclick=()=>{s.classList.add('found');const i=$('#inv').children[k];i.textContent=it[0];i.className='f';$('#fb').textContent=it[4];if(++got==5){$('#hn').remove();$('#fb').textContent='Tout y est ! Je ne te dis pas encore ce qu’on en fait… 🤫';nextBtn(c,'Continuer',4)}};fd.appendChild(s)});
+$('#hn').onclick=()=>{const r=[...fd.querySelectorAll('.it:not(.found)')][0];if(r){r.classList.remove('hint');void r.offsetWidth;r.classList.add('hint')}}},
+// 5
+()=>{const ids=['soil','moss','water','string','plant'],em=['🟤','🍃','💧','🧵','🌱'];
+const c=card(`<p>Tu as maintenant tout ce qu’il te faut.</p><p class="q">Reste à savoir ce qu’on pourrait bien fabriquer avec tout ça…</p><p style="font-size:1rem">Glisse (ou touche) chaque ingrédient vers le cercle.</p>
+<div id="zone"><svg id="sp" viewBox="0 0 200 200"><text x="100" y="118" text-anchor="middle" font-size="60" opacity=".25">?</text>
+<g class="g-soil"><circle cx="100" cy="110" r="52" fill="#5b3b26"/></g>
+<g class="g-water"><circle cx="100" cy="110" r="52" fill="#3d6a80" opacity=".45"/><path d="M75 90q10-14 25-16" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/></g>
+<g class="g-moss"><circle cx="100" cy="110" r="54" fill="#4f8a3c"/>${Array.from({length:40},(_,i)=>{const a=i*2.4,r=8+(i*37%44);return `<circle cx="${100+Math.cos(a)*r}" cy="${110+Math.sin(a)*r}" r="${3+i%4}" fill="${i%2?'#6aa84f':'#3c6f2c'}"/>`}).join('')}</g>
+<g class="g-string" stroke="#efe3c6" stroke-width="2" fill="none"><path d="M54 95Q100 130 146 95M50 115Q100 150 150 115M60 140Q100 120 140 140M100 58Q70 110 100 166M100 58Q130 110 100 166"/></g>
+<g class="g-plant"><g fill="#3f8a4a">${[-50,-25,0,25,50].map(a=>`<ellipse cx="100" cy="42" rx="7" ry="24" transform="rotate(${a} 100 62)"/>`).join('')}</g></g></svg></div>
+<div class="tray" id="tr"></div><p class="fb" id="fb"></p>`);
+let n=0;const z=$('#zone'),sp=$('#sp');
+const add=(id,el)=>{if(el.dead)return;el.dead=1;el.remove();sp.classList.add(id);if(++n==5){$('#fb').textContent='Chut… regarde ce qui prend forme. 🤫';nextBtn(c,'Révéler',5)}else $('#fb').textContent=['Hmm, intéressant…','Ça commence à ressembler à quelque chose.','Tu y es presque…','Encore un !'][n-1]};
+ids.sort(()=>Math.random()-.5).forEach(id=>{const k=['soil','moss','water','string','plant'].indexOf(id),s=document.createElement('span');s.textContent=em[k];$('#tr').appendChild(s);let sx,sy,mv;
+s.onpointerdown=e=>{sx=e.clientX;sy=e.clientY;mv=0;s.setPointerCapture(e.pointerId)};
+s.onpointermove=e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>8)mv=1;s.style.transform=`translate(${dx}px,${dy}px) scale(1.2)`};
+s.onpointerup=e=>{const r=z.getBoundingClientRect();sx=null;if(!mv||(e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom))add(id,s);else s.style.transform=''}})},
+// 6
+async()=>{B.classList.add('jp');pet=true;const kk=`<svg viewBox="0 0 300 250" style="max-width:260px;margin:0 auto"><g class="sway"><path d="M150 0L112 118M150 0L188 118" stroke="#8a6a3c" stroke-width="2.5"/><g fill="#3f8a4a">${[-65,-35,-10,15,40,65].map((a,i)=>`<ellipse cx="150" cy="78" rx="8" ry="${34+i%3*6}" transform="rotate(${a} 150 128)"/>`).join('')}</g><circle cx="150" cy="170" r="56" fill="#4f8a3c"/>${Array.from({length:60},(_,i)=>{const a=i*2.4,r=6+(i*31%50);return `<circle cx="${150+Math.cos(a)*r}" cy="${170+Math.sin(a)*r}" r="${3+i%4}" fill="${i%2?'#6aa84f':'#3c6f2c'}"/>`}).join('')}<path d="M104 150Q150 190 196 150M100 175Q150 212 200 175M150 114Q122 172 150 226" stroke="#efe3c6" stroke-width="2" fill="none"/></g></svg>`;
+const T=['On va créer nos propres kokédamas !','Puisque l’Asie te manque et que tu trouves que chez toi, ça manque de verdure, je me suis dit qu’on pourrait faire venir un petit bout d’Asie jusque chez toi.','Je t’emmène donc vivre un atelier de création de kokédamas, une technique végétale venue d’Asie qui consiste à créer une sphère de terre recouverte de mousse, dans laquelle pousse une plante.','Au programme : de la créativité, les mains dans la terre, probablement quelques fous rires et surtout, un chouette moment à deux.','Un petit bout d’Asie, une nouvelle touche de verdure chez toi et un souvenir de plus pour nous deux.','Joyeux Noël, mon amour ! ❤️'];
+const c=card(`<div class="rv" id="r0">${kk}</div><div class="big rv" id="r1">SURPRISE !</div>${T.map((t,i)=>`<p class="rv" id="p${i}">${t}</p>`).join('')}<div class="vc rv" id="vc"><div style="font-size:1.8rem">🎋</div><h2>Bon cadeau</h2><p style="margin:6px 0">Un atelier de création de kokédamas<br>pour deux, mains dans la terre</p><p style="font-size:.95rem;opacity:.85;margin:0">À échanger contre un moment à deux</p></div><div class="btns rv" id="rb"><button class="b ghost sm" id="rp">↺ Recommencer l’aventure</button></div>`);
+$('#rp').onclick=()=>{B.classList.remove('jp');pet=false;go(0)};
+const ids=['r0','r1',...T.map((_,i)=>'p'+i),'vc','rb'];
+for(const id of ids){if(cur!=5)return;await wait(id=='r1'?900:id[0]=='p'?2600:1200);const e=$('#'+id);if(!e)return;e.classList.add('s');e.scrollIntoView({behavior:'smooth',block:'center'})}}
+];
+
+// particles
+const cv=$('#cv'),x=cv.getContext('2d');let W,H,pet=false;
+const P=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.5,v:.0006+Math.random()*.0012,p:Math.random()*6}));
+const SP=Array.from({length:16},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6}));
+function rs(){W=cv.width=innerWidth*devicePixelRatio;H=cv.height=innerHeight*devicePixelRatio}rs();addEventListener('resize',rs);
+(function loop(t){x.clearRect(0,0,W,H);const d=devicePixelRatio;
+P.forEach(p=>{p.y+=p.v;p.x+=Math.sin(t/1500+p.p)*.0004;if(p.y>1.02){p.y=-.02;p.x=Math.random()}
+x.beginPath();if(pet){x.fillStyle=p.p>3?'#e8b4b8cc':'#f6ecd8cc';x.ellipse(p.x*W,p.y*H,p.r*2.4*d,p.r*1.3*d,p.p+t/900,0,7)}else{x.fillStyle='#ffffffcc';x.arc(p.x*W,p.y*H,p.r*d,0,7)}x.fill()});
+if(!pet)SP.forEach(s=>{const a=(Math.sin(t/600+s.p)+1)/2;x.fillStyle=`rgba(232,197,98,${a})`;x.beginPath();x.arc(s.x*W,s.y*H,2.2*d*a,0,7);x.fill()});
+requestAnimationFrame(loop)})(0);
+
+// music
+let ac,tm,on=0;
+$('#snd').onclick=()=>{on=!on;$('#snd').textContent=on?'🔔':'🔇';if(on){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();tm=setInterval(()=>{if(Math.random()<.35)return;const jp=B.classList.contains('jp'),sc=jp?[293.7,329.6,349.2,440,466.2,587.3]:[523.3,587.3,659.3,784,880,1046.5],o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=jp?'triangle':'sine';o.frequency.value=sc[Math.random()*sc.length|0];g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.07,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+(jp?2.2:1.6));o.connect(g).connect(ac.destination);o.start(n);o.stop(n+2.3)},650)}else clearInterval(tm)};
+go(0);
+</script>
+</body>
+</html>
